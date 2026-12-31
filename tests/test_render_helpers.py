@@ -41,3 +41,6 @@ def test_prepare_presentation_when_template_exists_writes_title(
     text = html_path.read_text(encoding="utf-8")
     assert html_path.name == "presentation.html"
     assert "<title>演示教程</title>" in text
+    assert "TOOLGOOD.WORDS" not in text
+    assert "敏感词检测使用教程" not in text
+    assert "slide.tag || (TIMELINE && TIMELINE.title)" in text

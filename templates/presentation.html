@@ -740,7 +740,7 @@ function buildSlideDOM(slide) {
           <div class="outro-title">${escapeHtml(slide.title)}</div>
           <div class="cyan-rule" id="outro-rule"></div>
           <div class="outro-sub">${escapeHtml(slide.subtitle)}</div>
-          <div class="outro-tag">TOOLGOOD.WORDS · 敏感词检测使用教程</div>
+          <div class="outro-tag">${escapeHtml(slide.tag || (TIMELINE && TIMELINE.title) || "教程演示")}</div>
         </div>
       </div>`;
   }
