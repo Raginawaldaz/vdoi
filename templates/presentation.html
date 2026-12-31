@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>教程演示</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #172330;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: linear-gradient(125deg, #1b2836 0%, #2a3b4c 48%, #475869 100%);
+  }
+
+  /* Ambient glow orb */
+  #ambient-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 58% 40%, rgba(125, 165, 200, 0.22) 0%, rgba(34, 211, 238, 0.06) 35%, transparent 66%),
+      radial-gradient(circle at 12% 72%, rgba(6, 182, 212, 0.09) 0%, transparent 45%);
+    pointer-events: none;
+  }
+
+  /* Left circuit-board SVG & bottom-right network SVG */
+  #bg-vectors {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+  }
+
+  /* TOC Futuristic Studio Layer (visible only during TOC slide) */
+  #toc-studio {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(160deg, #91a1b0 0%, #647687 48%, #3c4d5e 100%);
+  }
+  .toc-floor {
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 340px;
+    background:
+      linear-gradient(to bottom, rgba(18, 30, 44, 0.1) 0%, rgba(25, 42, 58, 0.85) 100%);
+    border-top: 2px solid rgba(56, 232, 255, 0.65);
+    box-shadow: 0 -10px 45px rgba(34, 211, 238, 0.45);
+    overflow: hidden;
+  }
+  .toc-floor-grid {
+    position: absolute;
+    left: -300px; right: -300px; top: 0; bottom: -120px;
+    background-image:
+      linear-gradient(to right, rgba(56, 232, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 232, 255, 0.14) 1px, transparent 1px);
+    background-size: 56px 36px;
+    transform: perspective(650px) rotateX(62deg);
+    transform-origin: top center;
+  }
+  .toc-glass-panel {
+    position: absolute;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04));
+    border: 1px solid rgba(103, 232, 249, 0.55);
+    box-shadow: 0 0 36px rgba(34, 211, 238, 0.25), inset 0 0 24px rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+  }
+  .toc-orb {
+    position: absolute;
+    left: 255px;
+    bottom: 245px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a5f3fc 0%, #22d3ee 48%, #0284c7 100%);
+    box-shadow: 0 0 54px rgba(34, 211, 238, 0.85), 0 26px 40px rgba(8, 145, 178, 0.65);
+    opacity: 0.88;
+  }
+
+  /* Slide container */
+  #slide-root {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- COVER ---------- */
+  .cover-card {
+    width: 960px;
+    padding: 84px 80px;
+    background: rgba(18, 30, 44, 0.78);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 10px;
+    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.48);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .cover-kicker {
+    font-size: 17px;
+    letter-spacing: 3.5px;
+    color: #38bdf8;
+    font-weight: 600;
+    margin-bottom: 22px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.10);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+  }
+  .cover-title {
+    font-size: 74px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .cyan-rule {
+    height: 3px;
+    width: 120px;
+    background: linear-gradient(90deg, rgba(34,211,238,0.2), #22d3ee, rgba(34,211,238,0.2));
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+    margin: 28px 0;
+  }
+  .cover-subtitle {
+    font-size: 27px;
+    color: #cbd5e1;
+    letter-spacing: 1.5px;
+    font-weight: 400;
+  }
+
+  /* ---------- TOC ---------- */
+  .toc-oval {
+    width: 1240px;
+    height: 750px;
+    margin-bottom: 42px;
+    border-radius: 50%;
+    background: rgba(24, 37, 52, 0.66);
+    backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 32px 100px rgba(0, 0, 0, 0.36);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 150px;
+  }
+  .toc-head {
+    font-size: 38px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 34px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .toc-head::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.7), transparent);
+  }
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .toc-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .toc-num {
+    font-size: 34px;
+    font-weight: 700;
+    color: #38bdf8;
+    width: 54px;
+    font-variant-numeric: tabular-nums;
+  }
+  .toc-name {
+    font-size: 34px;
+    font-weight: 700;
+    color: #ffffff;
+    min-width: 240px;
+  }
+  .toc-dots {
+    flex: 1;
+    height: 1px;
+    border-bottom: 2px dotted rgba(148, 163, 184, 0.42);
+  }
+  .toc-desc {
+    font-size: 25px;
+    color: #cbd5e1;
+    text-align: right;
+  }
+
+  /* ---------- CHAPTER ---------- */
+  .chapter-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-bottom: 40px;
+  }
+  .chapter-ghost {
+    position: absolute;
+    font-size: 270px;
+    font-weight: 800;
+    color: rgba(56, 189, 248, 0.14);
+    letter-spacing: 8px;
+    line-height: 1;
+    user-select: none;
+    transform: translateY(-22px);
+  }
+  .chapter-title {
+    position: relative;
+    font-size: 68px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 3px;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+  .chapter-sub {
+    position: relative;
+    font-size: 27px;
+    color: #cbd5e1;
+    letter-spacing: 1px;
+  }
+
+  /* ---------- GLASS OVERVIEW ---------- */
+  .glass-panel {
+    width: 1520px;
+    margin-bottom: 66px;
+    padding: 46px 62px;
+    background: rgba(19, 32, 46, 0.74);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 16px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.44);
+  }
+  .glass-kicker {
+    font-size: 20px;
+    font-weight: 700;
+    color: #22d3ee;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .glass-title {
+    font-size: 46px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 34px;
+  }
+  .glass-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 54px;
+  }
+  .glass-item {
+    border-left: 4px solid #22d3ee;
+    padding: 4px 0 4px 20px;
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 0 10px 10px 0;
+  }
+  .glass-item-t {
+    font-size: 26px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 8px;
+  }
+  .glass-item-d {
+    font-size: 20px;
+    color: #cbd5e1;
+    line-height: 1.55;
+  }
+
+  /* ---------- KEY NUMBERS ---------- */
+  .metrics-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 50px;
+  }
+  .metrics-title {
+    font-size: 48px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 54px;
+    letter-spacing: 2px;
+  }
+  .metrics-row {
+    display: flex;
+    gap: 44px;
+    margin-bottom: 48px;
+  }
+  .metric-card {
+    width: 400px;
+    height: 256px;
+    background: rgba(22, 37, 53, 0.76);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.40);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .metric-val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .metric-val {
+    font-size: 86px;
+    font-weight: 700;
+    color: #22d3ee;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+  }
+  .metric-unit {
+    font-size: 32px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .metric-label {
+    font-size: 24px;
+    color: #e2e8f0;
+    text-align: center;
+  }
+  .metrics-foot {
+    font-size: 23px;
+    color: #94a3b8;
+    padding: 10px 28px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  /* ---------- SPLIT IMAGE & ZOOM FOCUS ---------- */
+  .split-slide {
+    width: 1920px;
+    height: 1080px;
+    display: flex;
+    align-items: stretch;
+  }
+  .split-left {
+    width: 560px;
+    padding: 68px 28px 128px 74px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .chapter-pill {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .split-title {
+    font-size: 40px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+  }
+  .split-bar {
+    width: 68px;
+    height: 4px;
+    background: #22d3ee;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.75);
+    margin: 20px 0 30px;
+    border-radius: 2px;
+  }
+  .bullet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .bullet-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .bullet-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    margin-top: 11px;
+    border-radius: 50%;
+    background: #22d3ee;
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.85);
+  }
+  .bullet-text {
+    font-size: 22px;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+
+  .split-right {
+    flex: 1;
+    padding: 52px 72px 128px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .media-frame {
+    position: relative;
+    max-width: 1260px;
+    max-height: 890px;
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 14px;
+    box-shadow: 0 28px 75px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .media-zoom-wrap {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+  }
+  .media-img {
+    max-width: 1240px;
+    max-height: 868px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+  }
+  .zoom-highlight {
+    position: absolute;
+    border: 4px solid #ef4444;
+    border-radius: 10px;
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.65), inset 0 0 14px rgba(239, 68, 68, 0.16);
+    pointer-events: none;
+  }
+
+  /* ---------- OUTRO ---------- */
+  .outro-card {
+    width: 860px;
+    padding: 80px 72px;
+    background: rgba(18, 30, 44, 0.80);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 10px;
+    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.48);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .outro-title {
+    font-size: 58px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 3px;
+  }
+  .outro-sub {
+    font-size: 27px;
+    color: #cbd5e1;
+    letter-spacing: 1.5px;
+  }
+  .outro-tag {
+    margin-top: 32px;
+    font-size: 18px;
+    color: #64748b;
+    letter-spacing: 2px;
+  }
+
+  /* ---------- SUBTITLES & PROGRESS ---------- */
+  #subtitle-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 30px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 80;
+  }
+  #subtitle-box {
+    max-width: 1620px;
+    padding: 12px 34px;
+    border-radius: 12px;
+    background: rgba(9, 16, 26, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.30);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+    font-size: 31px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.6px;
+    line-height: 1.35;
+    text-align: center;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+  }
+
+  #progress-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 0%;
+    background: linear-gradient(90deg, #06b6d4, #38bdf8);
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+    z-index: 90;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ambient-glow"></div>
+
+  <!-- Shared tech circuit & network vectors -->
+  <svg id="bg-vectors" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left cyan circuit traces -->
+    <g id="circuits" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.58">
+      <path d="M0 92 H340 L410 162 H610"/>
+      <path d="M0 165 H240 L295 220 H480"/>
+      <path d="M0 245 H170 L215 290 H335 L395 230 H520"/>
+      <path d="M0 330 H145 L210 395 H380"/>
+      <path d="M0 415 H225 L265 455 H430"/>
+      <path d="M0 510 H120 L185 575 H310 L360 525 H465"/>
+      <path d="M0 615 H190 L245 670 H410"/>
+      <path d="M120 0 L205 85 H360"/>
+      <path d="M35 760 H165 L220 705 H330"/>
+    </g>
+    <g id="circuit-nodes" fill="#38bdf8">
+      <circle cx="610" cy="162" r="4.5"/>
+      <circle cx="480" cy="220" r="4"/>
+      <circle cx="520" cy="230" r="4.5"/>
+      <circle cx="380" cy="395" r="4"/>
+      <circle cx="430" cy="455" r="4"/>
+      <circle cx="465" cy="525" r="4.5"/>
+      <circle cx="410" cy="670" r="4"/>
+      <circle cx="360" cy="85" r="4"/>
+      <circle cx="330" cy="705" r="4"/>
+      <circle cx="295" cy="220" r="3"/>
+      <circle cx="215" cy="290" r="3"/>
+      <circle cx="210" cy="395" r="3"/>
+      <circle cx="185" cy="575" r="3"/>
+    </g>
+
+    <!-- Bottom-right subtle network constellation -->
+    <g stroke="#ffffff" stroke-opacity="0.10" stroke-width="1.4">
+      <circle cx="1690" cy="910" r="245"/>
+      <circle cx="1740" cy="940" r="165"/>
+      <line x1="1455" y1="880" x2="1650" y2="795"/>
+      <line x1="1650" y1="795" x2="1815" y2="855"/>
+      <line x1="1815" y1="855" x2="1775" y2="1015"/>
+      <line x1="1775" y1="1015" x2="1560" y2="1005"/>
+      <line x1="1560" y1="1005" x2="1455" y2="880"/>
+      <line x1="1650" y1="795" x2="1560" y2="1005"/>
+      <line x1="1650" y1="795" x2="1775" y2="1015"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.18">
+      <circle cx="1455" cy="880" r="4.5"/>
+      <circle cx="1650" cy="795" r="5"/>
+      <circle cx="1815" cy="855" r="4.5"/>
+      <circle cx="1775" cy="1015" r="4.5"/>
+      <circle cx="1560" cy="1005" r="4.5"/>
+    </g>
+  </svg>
+
+  <!-- TOC Studio Backdrop -->
+  <div id="toc-studio">
+    <div class="toc-floor"><div class="toc-floor-grid"></div></div>
+    <div class="toc-orb"></div>
+    <div class="toc-glass-panel" style="right: 170px; bottom: 260px; width: 220px; height: 610px; transform: perspective(900px) rotateY(-18deg);"></div>
+    <div class="toc-glass-panel" style="right: 85px; bottom: 245px; width: 140px; height: 680px; transform: perspective(900px) rotateY(-18deg);"></div>
+  </div>
+
+  <!-- Active Slide Container -->
+  <div id="slide-root"></div>
+
+  <!-- Subtitles -->
+  <div id="subtitle-layer"><div id="subtitle-box"></div></div>
+
+  <!-- Thin Progress Bar -->
+  <div id="progress-bar"></div>
+</div>
+
+<script>
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const easeInOutCubic = x => {
+  x = clamp(x, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+
+let TIMELINE = null;
+let CURRENT_SLIDE_IDX = -1;
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function buildSlideDOM(slide) {
+  if (slide.type === "cover") {
+    return `
+      <div class="slide" data-type="cover">
+        <div class="cover-card">
+          <div class="cover-kicker">${escapeHtml(slide.kicker)}</div>
+          <div class="cover-title">${escapeHtml(slide.title)}</div>
+          <div class="cyan-rule" id="cover-rule"></div>
+          <div class="cover-subtitle">${escapeHtml(slide.subtitle)}</div>
+        </div>
+      </div>`;
+  }
+  if (slide.type === "toc") {
+    const rows = slide.items.map((it, i) => `
+      <div class="toc-row" data-idx="${i}">
+        <div class="toc-num">${escapeHtml(it.num)}</div>
+        <div class="toc-name">${escapeHtml(it.title)}</div>
+        <div class="toc-dots"></div>
+        <div class="toc-desc">${escapeHtml(it.desc)}</div>
+      </div>`).join("");
+    return `
+      <div class="slide" data-type="toc">
+        <div class="toc-oval">
+          <div class="toc-head">${escapeHtml(slide.title)}</div>
+          <div class="toc-list">${rows}</div>
+        </div>
+      </div>`;
+  }
+  if (slide.type === "chapter") {
+    return `
+      <div class="slide" data-type="chapter">
+        <div class="chapter-wrap">
+          <div class="chapter-ghost" id="ch-ghost">${escapeHtml(slide.num)}</div>
+          <div class="chapter-title" id="ch-title">${escapeHtml(slide.title)}</div>
+          <div class="cyan-rule" id="ch-rule"></div>
+          <div class="chapter-sub" id="ch-sub">${escapeHtml(slide.subtitle)}</div>
+        </div>
+      </div>`;
+  }
+  if (slide.type === "glass_overview") {
+    const cards = slide.cards.map((c, i) => `
+      <div class="glass-item" data-idx="${i}">
+        <div class="glass-item-t">${escapeHtml(c.title)}</div>
+        <div class="glass-item-d">${escapeHtml(c.desc)}</div>
+      </div>`).join("");
+    return `
+      <div class="slide" data-type="glass_overview">
+        <div class="glass-panel">
+          <div class="glass-kicker">${escapeHtml(slide.kicker)}</div>
+          <div class="glass-title">${escapeHtml(slide.title)}</div>
+          <div class="glass-grid">${cards}</div>
+        </div>
+      </div>`;
+  }
+  if (slide.type === "key_numbers") {
+    const cards = slide.metrics.map((m, i) => `
+      <div class="metric-card" data-idx="${i}" data-target="${m.value}">
+        <div class="metric-val-row">
+          <div class="metric-val" id="mval-${i}">0</div>
+          <div class="metric-unit">${escapeHtml(m.unit)}</div>
+        </div>
+        <div class="metric-label">${escapeHtml(m.label)}</div>
+      </div>`).join("");
+    return `
+      <div class="slide" data-type="key_numbers">
+        <div class="metrics-wrap">
+          <div class="metrics-title">${escapeHtml(slide.title)}</div>
+          <div class="metrics-row">${cards}</div>
+          <div class="metrics-foot">${escapeHtml(slide.footnote)}</div>
+        </div>
+      </div>`;
+  }
+  if (slide.type === "split_image" || slide.type === "zoom_focus") {
+    const bullets = slide.bullets.map((b, i) => `
+      <div class="bullet-row" data-idx="${i}">
+        <div class="bullet-dot"></div>
+        <div class="bullet-text">${escapeHtml(b)}</div>
+      </div>`).join("");
+    const zbox = slide.type === "zoom_focus" && slide.zoom && slide.zoom.box
+      ? `<div class="zoom-highlight" id="zoom-box" style="left:${slide.zoom.box.x}%;top:${slide.zoom.box.y}%;width:${slide.zoom.box.w}%;height:${slide.zoom.box.h}%;"></div>`
+      : "";
+    return `
+      <div class="slide" data-type="${slide.type}">
+        <div class="split-slide">
+          <div class="split-left">
+            <div class="chapter-pill">${escapeHtml(slide.chapter)}</div>
+            <div class="split-title">${escapeHtml(slide.title)}</div>
+            <div class="split-bar" id="split-bar"></div>
+            <div class="bullet-list">${bullets}</div>
+          </div>
+          <div class="split-right">
+            <div class="media-frame" id="media-frame">
+              <div class="media-zoom-wrap" id="media-zoom">
+                <img class="media-img" src="assets/${encodeURIComponent(slide.image)}" />
+                ${zbox}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+  if (slide.type === "outro") {
+    return `
+      <div class="slide" data-type="outro">
+        <div class="outro-card">
+          <div class="outro-title">${escapeHtml(slide.title)}</div>
+          <div class="cyan-rule" id="outro-rule"></div>
+          <div class="outro-sub">${escapeHtml(slide.subtitle)}</div>
+          <div class="outro-tag">TOOLGOOD.WORDS · 敏感词检测使用教程</div>
+        </div>
+      </div>`;
+  }
+  return "";
+}
+
+function animateSlideContent(slide, localT, dur) {
+  const root = document.getElementById("slide-root");
+  const slideEl = root.firstElementChild;
+  if (!slideEl) return;
+
+  // Slide enter / exit opacity
+  const enterP = easeOutCubic(localT / 0.42);
+  const exitP = localT > dur - 0.28 ? easeOutCubic((dur - localT) / 0.28) : 1;
+  slideEl.style.opacity = clamp(Math.min(enterP, exitP), 0, 1);
+
+  if (slide.type === "cover") {
+    const card = slideEl.querySelector(".cover-card");
+    const rule = slideEl.querySelector("#cover-rule");
+    const p = easeOutCubic(localT / 0.65);
+    card.style.transform = `translateY(${(1 - p) * 26}px) scale(${0.97 + 0.03 * p})`;
+    rule.style.width = `${140 * easeOutCubic((localT - 0.15) / 0.6)}px`;
+  } else if (slide.type === "toc") {
+    const rows = slideEl.querySelectorAll(".toc-row");
+    rows.forEach((r, i) => {
+      const rp = easeOutCubic((localT - 0.20 - i * 0.15) / 0.45);
+      r.style.opacity = rp;
+      r.style.transform = `translateX(${(1 - rp) * -28}px)`;
+    });
+  } else if (slide.type === "chapter") {
+    const ghost = slideEl.querySelector("#ch-ghost");
+    const title = slideEl.querySelector("#ch-title");
+    const rule = slideEl.querySelector("#ch-rule");
+    const sub = slideEl.querySelector("#ch-sub");
+    const p = easeOutCubic(localT / 0.6);
+    ghost.style.transform = `translateY(-22px) scale(${1.12 - 0.12 * p})`;
+    title.style.transform = `translateY(${(1 - p) * 18}px)`;
+    rule.style.width = `${96 * easeOutCubic((localT - 0.12) / 0.5)}px`;
+    const sp = easeOutCubic((localT - 0.22) / 0.5);
+    sub.style.opacity = sp;
+    sub.style.transform = `translateY(${(1 - sp) * 12}px)`;
+  } else if (slide.type === "glass_overview") {
+    const items = slideEl.querySelectorAll(".glass-item");
+    items.forEach((it, i) => {
+      const ip = easeOutCubic((localT - 0.20 - i * 0.24) / 0.45);
+      it.style.opacity = ip;
+      it.style.transform = `translateY(${(1 - ip) * 18}px)`;
+    });
+  } else if (slide.type === "key_numbers") {
+    const cards = slideEl.querySelectorAll(".metric-card");
+    cards.forEach((c, i) => {
+      const cp = easeOutCubic((localT - 0.18 - i * 0.16) / 0.5);
+      c.style.opacity = cp;
+      c.style.transform = `translateY(${(1 - cp) * 24}px)`;
+      const target = Number(c.dataset.target || 0);
+      const countP = easeOutCubic((localT - 0.28 - i * 0.16) / 1.15);
+      const valEl = c.querySelector(".metric-val");
+      if (valEl) valEl.textContent = String(Math.round(target * countP));
+    });
+  } else if (slide.type === "split_image" || slide.type === "zoom_focus") {
+    const bar = slideEl.querySelector("#split-bar");
+    const frame = slideEl.querySelector("#media-frame");
+    const bullets = slideEl.querySelectorAll(".bullet-row");
+    const bp = easeOutCubic(localT / 0.5);
+    if (bar) bar.style.width = `${68 * bp}px`;
+
+    const fp = easeOutCubic((localT - 0.08) / 0.55);
+    if (frame) {
+      frame.style.opacity = fp;
+      frame.style.transform = `translateX(${(1 - fp) * 28}px)`;
+    }
+
+    const nB = Math.max(1, bullets.length);
+    const span = Math.max(1.2, (dur - 1.2) * 0.72);
+    bullets.forEach((b, i) => {
+      const startAt = 0.22 + (i / nB) * span;
+      const itemP = easeOutCubic((localT - startAt) / 0.45);
+      b.style.opacity = itemP;
+      b.style.transform = `translateX(${(1 - itemP) * -22}px)`;
+    });
+
+    if (slide.type === "zoom_focus" && slide.zoom) {
+      const wrap = slideEl.querySelector("#media-zoom");
+      const box = slideEl.querySelector("#zoom-box");
+      const zStart = 1.0;
+      const zDur = 1.25;
+      const zp = easeInOutCubic((localT - zStart) / zDur);
+      const s = 1 + (slide.zoom.scale - 1) * zp;
+      wrap.style.transformOrigin = `${slide.zoom.originX}% ${slide.zoom.originY}%`;
+      wrap.style.transform = `scale(${s.toFixed(4)})`;
+      if (box) {
+        const boxOp = easeOutCubic((localT - 0.6) / 0.45);
+        const pulse = 0.85 + 0.15 * Math.sin(localT * 6.0);
+        box.style.opacity = boxOp * pulse;
+      }
+    }
+  } else if (slide.type === "outro") {
+    const card = slideEl.querySelector(".outro-card");
+    const rule = slideEl.querySelector("#outro-rule");
+    const p = easeOutCubic(localT / 0.6);
+    card.style.transform = `translateY(${(1 - p) * 22}px) scale(${0.97 + 0.03 * p})`;
+    rule.style.width = `${120 * easeOutCubic((localT - 0.15) / 0.55)}px`;
+  }
+}
+
+window.preloadAssets = async function(images) {
+  window.__assetCache = [];
+  await Promise.all(images.map(name => new Promise(resolve => {
+    const img = new Image();
+    img.onload = async () => {
+      try { if (img.decode) await img.decode(); } catch (_) {}
+      resolve();
+    };
+    img.onerror = resolve;
+    img.src = "assets/" + encodeURIComponent(name);
+    window.__assetCache.push(img);
+  })));
+};
+
+window.setTimeline = function(data) {
+  TIMELINE = data;
+  CURRENT_SLIDE_IDX = -1;
+  if (data && data.title) {
+    document.title = data.title;
+  }
+};
+
+window.renderAt = function(globalSec) {
+  if (!TIMELINE) return;
+
+  // Locate active slide
+  const slides = TIMELINE.slides;
+  let idx = slides.length - 1;
+  for (let i = 0; i < slides.length; i++) {
+    if (globalSec < slides[i].endSec) {
+      idx = i;
+      break;
+    }
+  }
+  const slide = slides[idx];
+
+  // Ambient circuit opacity: softer on split/overview slides so text stays ultra-legible
+  const circuits = document.getElementById("circuits");
+  const nodes = document.getElementById("circuit-nodes");
+  if (circuits && nodes) {
+    const isContent = slide.type === "split_image" || slide.type === "zoom_focus" || slide.type === "glass_overview";
+    const baseOp = isContent ? 0.16 : 0.52;
+    const pulseOp = baseOp + (isContent ? 0.03 : 0.08) * Math.sin(globalSec * 1.4);
+    circuits.setAttribute("opacity", pulseOp.toFixed(3));
+    nodes.setAttribute("opacity", (isContent ? 0.25 : 0.90).toFixed(2));
+  }
+
+  // Toggle TOC studio backdrop cleanly
+  const tocStudio = document.getElementById("toc-studio");
+  if (tocStudio) {
+    tocStudio.style.opacity = slide.type === "toc" ? "1" : "0";
+  }
+
+  // Rebuild DOM when slide changes
+  if (idx !== CURRENT_SLIDE_IDX) {
+    CURRENT_SLIDE_IDX = idx;
+    document.getElementById("slide-root").innerHTML = buildSlideDOM(slide);
+  }
+
+  const localT = Math.max(0, globalSec - slide.startSec);
+  animateSlideContent(slide, localT, slide.durationSec);
+
+  // Subtitle cue
+  const subBox = document.getElementById("subtitle-box");
+  let activeCue = null;
+  for (const c of slide.cues || []) {
+    if (globalSec >= c.start && globalSec <= c.end) {
+      activeCue = c;
+      break;
+    }
+  }
+  if (activeCue) {
+    subBox.textContent = activeCue.text;
+    const fadeIn = easeOutCubic((globalSec - activeCue.start) / 0.10);
+    const fadeOut = activeCue.end - globalSec < 0.08 ? easeOutCubic((activeCue.end - globalSec) / 0.08) : 1;
+    subBox.style.opacity = clamp(Math.min(fadeIn, fadeOut), 0, 1);
+  } else {
+    subBox.style.opacity = 0;
+  }
+
+  // Global progress bar
+  const pb = document.getElementById("progress-bar");
+  pb.style.width = `${clamp((globalSec / TIMELINE.totalDurationSec) * 100, 0, 100).toFixed(3)}%`;
+};
+
+// Interactive browser preview fallback if opened directly in Edge
+if (window.location.protocol !== "file:") {
+  fetch("timeline.json")
+    .then(r => r.json())
+    .then(data => {
+      window.setTimeline(data);
+      const t0 = performance.now();
+      function loop(now) {
+        const sec = ((now - t0) / 1000) % data.totalDurationSec;
+        window.renderAt(sec);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>

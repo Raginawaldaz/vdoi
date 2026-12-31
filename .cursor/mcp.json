@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "vdoi": {
+      "command": "python",
+      "args": ["-m", "vdoi.mcp_server"],
+      "cwd": "d:\\Desktop\\vdoi"
+    }
+  }
+}

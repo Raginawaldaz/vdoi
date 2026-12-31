@@ -1,0 +1,10 @@
+{
+  "title": "新教程标题",
+  "outputName": "tutorial",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "+16%",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "workers": 4
+}

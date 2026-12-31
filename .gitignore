@@ -1,0 +1,42 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# --- 虚拟环境 ---
+.venv/
+venv/
+
+# --- 工具缓存 ---
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- IDE / 本地环境 ---
+.vscode/
+.idea/
+.env
+*.log
+logs/
+
+# --- 渲染中间产物（可由 audio / preview / render 重新生成）---
+**/master_audio.wav
+**/timeline.json
+**/preview/
+examples/**/presentation.html
+projects/**/presentation.html
+**/_chunk_*.mp4
+**/_concat.txt
+
+# --- 本地示例与新项目工作区（均不提交）---
+examples/**
+!examples/.gitkeep
+projects/**
+!projects/.gitkeep
